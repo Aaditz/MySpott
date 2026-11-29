@@ -80,6 +80,11 @@ class BaseConfig:
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
 
+
+    # Listings (see app/services/listing_service.py).
+    MAX_PUBLISHED_LISTINGS_PER_OWNER = _env_int("MAX_PUBLISHED_LISTINGS_PER_OWNER", 10)
+    LISTING_LIFETIME_DAYS = _env_int("LISTING_LIFETIME_DAYS", 60)
+
 class DevelopmentConfig(BaseConfig):
     ENVIRONMENT = "development"
     DEBUG = True
@@ -170,3 +175,7 @@ def validate_config(app_config):
             raise ConfigError("In production APP_BASE_URL must start with 'https://'.")
         if environment == "production" and not app_config.get("RATELIMIT_ENABLED", True):
             raise ConfigError("In production RATELIMIT_ENABLED must stay on (true).")
+
+        for setting in ("MAX_PUBLISHED_LISTINGS_PER_OWNER", "LISTING_LIFETIME_DAYS"):
+            if app_config.get(setting, 1) < 1:
+                raise ConfigError(f"{setting} must be at least 1.")
