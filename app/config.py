@@ -173,9 +173,10 @@ def validate_config(app_config):
             raise ConfigError("In production MAIL_BACKEND must be 'smtp', so real emails are sent.")
         if not str(app_config.get("APP_BASE_URL", "")).startswith("https://"):
             raise ConfigError("In production APP_BASE_URL must start with 'https://'.")
-        if environment == "production" and not app_config.get("RATELIMIT_ENABLED", True):
-            raise ConfigError("In production RATELIMIT_ENABLED must stay on (true).")
 
-        for setting in ("MAX_PUBLISHED_LISTINGS_PER_OWNER", "LISTING_LIFETIME_DAYS"):
-            if app_config.get(setting, 1) < 1:
-                raise ConfigError(f"{setting} must be at least 1.")
+    if environment == "production" and not app_config.get("RATELIMIT_ENABLED", True):
+        raise ConfigError("In production RATELIMIT_ENABLED must stay on (true).")
+
+    for setting in ("MAX_PUBLISHED_LISTINGS_PER_OWNER", "LISTING_LIFETIME_DAYS"):
+        if app_config.get(setting, 1) < 1:
+            raise ConfigError(f"{setting} must be at least 1.")
