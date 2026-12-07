@@ -43,3 +43,12 @@ def logged_in_user_key():
 def only_failed_logins(response):
     """True when the login attempt was refused (wrong email or password)."""
     return response.status_code == 401
+
+
+
+CHANGE_PHONE_PER_USER = "5 per 15 minutes"  # only refused attempts count (wrong password, bad number)
+
+
+def only_refused_forms(response):
+    """True when a submitted form was refused (a 400 or 401 answer)."""
+    return response.status_code in (400, 401)

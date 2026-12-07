@@ -78,14 +78,16 @@ def _init_extensions(app):
 def _register_blueprints(app):
     from .api.v1 import api_v1
     from .web import web
+    from .web.account import account_bp
     from .web.auth import auth_bp
     from .web.dev import dev_bp, dev_pages_enabled
 
     app.register_blueprint(api_v1)
     app.register_blueprint(web)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(account_bp)
     if dev_pages_enabled(app.config):
-        app.register_blueprint(dev_bp)  # the style guide: never available in production
+        app.register_blueprint(dev_bp)  # the style guide: never available in production  # the style guide: never available in production
 
 
 def _register_error_handlers(app):

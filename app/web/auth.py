@@ -66,7 +66,9 @@ def register():
         return redirect(url_for("web.home"))
 
     if request.method == "GET":
-        return render_template("auth/register.html", errors={}, form={"role": "seeker"})
+        wanted = request.args.get("role")
+        role = wanted if wanted in auth_service.SIGNUP_ROLES else "seeker"
+        return render_template("auth/register.html", errors={}, form={"role": role})
 
     form = {
         "name": request.form.get("name", ""),

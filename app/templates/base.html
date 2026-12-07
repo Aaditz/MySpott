@@ -37,12 +37,16 @@
 
       <nav class="nav" id="main-menu" data-nav-menu data-open="false" aria-label="Main">
         {% if current_user.is_authenticated %}
-          <span class="nav__user">Hi, {{ current_user.name }}</span>
+          <a class="nav__link" href="{{ url_for('account.account') }}"{% if request.endpoint == 'account.account' %} aria-current="page"{% endif %}>Hi, {{ current_user.name }}</a>
+          {% if current_user.role == 'seeker' %}
+            <a class="nav__link" href="{{ url_for('account.become_owner') }}"{% if request.endpoint == 'account.become_owner' %} aria-current="page"{% endif %}>List a home</a>
+          {% endif %}
           <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
           </form>
         {% else %}
+          <a class="nav__link" href="{{ url_for('auth.register', role='owner') }}">List a home</a>
           <a class="nav__link" href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Log in</a>
           <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}"{% if request.endpoint == 'auth.register' %} aria-current="page"{% endif %}>Sign up</a>
         {% endif %}

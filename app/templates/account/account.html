@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My account &middot; MySpott{% endblock %}
+{% block content %}
+  <div class="page-narrow stack">
+    <h1>My account</h1>
+
+    <section class="card" aria-labelledby="details-heading">
+      <h2 class="card__heading" id="details-heading">Your details</h2>
+      <dl class="detail-list">
+        <div><dt>Name</dt><dd>{{ current_user.name }}</dd></div>
+        <div>
+          <dt>Email</dt>
+          <dd>
+            {{ current_user.email }}
+            {% if current_user.is_email_verified %}<span class="badge">Confirmed</span>{% else %}<span class="badge badge-highlight">Not confirmed</span>{% endif %}
+          </dd>
+        </div>
+        <div><dt>Account type</dt><dd>{{ role_label }}</dd></div>
+      </dl>
+    </section>
+
+    {% if current_user.role == 'owner' %}
+      <section class="card" aria-labelledby="phone-heading">
+        <h2 class="card__heading" id="phone-heading">Phone number</h2>
+        <p>
+          People who ask for your contact details will see
+          <strong>{{ phone_display or "no number yet" }}</strong>.
+        </p>
+
+        {% if errors %}
+          <div class="form-alert" role="alert">Please check the fields marked below.</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('account.change_phone') }}" data-submit-once data-loading-text="Saving…">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="field">
+            <label for="phone">New phone number</label>
+            <input type="tel" id="phone" name="phone" value="{{ phone_value or '' }}" inputmode="tel" autocomplete="tel" required maxlength="25" aria-describedby="phone-hint{% if errors.phone %} phone-error{% endif %}"{% if errors.phone %} aria-invalid="true"{% endif %}>
+            <p class="field__hint" id="phone-hint">For example 98765 43210. For another country, start with + and the country code.</p>
+            {% if errors.phone %}<p class="field__error" id="phone-error">{{ errors.phone }}</p>{% endif %}
+          </div>
+
+          <div class="field">
+            <label for="password">Your password</label>
+            <div class="password-field">
+              <input type="password" id="password" name="password" autocomplete="current-password" required maxlength="128" aria-describedby="password-hint{% if errors.password %} password-error{% endif %}"{% if errors.password %} aria-invalid="true"{% endif %}>
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <p class="field__hint" id="password-hint">We ask for it to keep your enquiries safe.</p>
+            {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary">Change phone number</button>
+        </form>
+      </section>
+    {% elif current_user.role == 'seeker' %}
+      <section class="card" aria-labelledby="owner-heading">
+        <h2 class="card__heading" id="owner-heading">Have a home to rent out?</h2>
+        <p>Add your phone number once and you can start listing homes.</p>
+        <p><a class="btn btn-primary" href="{{ url_for('account.become_owner') }}">List a home</a></p>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

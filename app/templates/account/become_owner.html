@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}List a home &middot; MySpott{% endblock %}
+{% block content %}
+  <div class="auth-card card">
+    <h1>List a home</h1>
+    <p class="text-muted">Add your phone number so people who like your home can reach you. You only need to do this once.</p>
+
+    {% if errors %}
+      <div class="form-alert" role="alert">Please check the fields marked below.</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('account.become_owner') }}" data-submit-once data-loading-text="Saving…">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="phone">Your phone number</label>
+        <input type="tel" id="phone" name="phone" value="{{ phone or '' }}" inputmode="tel" autocomplete="tel" required maxlength="25" aria-describedby="phone-hint{% if errors.phone %} phone-error{% endif %}"{% if errors.phone %} aria-invalid="true"{% endif %}>
+        <p class="field__hint" id="phone-hint">For example 98765 43210. For another country, start with + and the country code.</p>
+        {% if errors.phone %}<p class="field__error" id="phone-error">{{ errors.phone }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="choice" for="consent">
+          <input type="checkbox" id="consent" name="consent" value="yes" {% if consent %}checked{% endif %}{% if errors.consent %} aria-invalid="true" aria-describedby="consent-error"{% endif %}>
+          <span>I agree that my phone number is shown to people who ask for my contact details on a listing.</span>
+        </label>
+        {% if errors.consent %}<p class="field__error" id="consent-error">{{ errors.consent }}</p>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Become an owner</button>
+    </form>
+
+    <p class="auth-footer"><a href="{{ url_for('account.account') }}">Back to my account</a></p>
+  </div>
+{% endblock %}
