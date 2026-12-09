@@ -126,7 +126,7 @@ def test_a_bad_phone_number_is_refused_and_what_was_typed_is_kept(client):
     blank = post_form(client, "/become-owner", {"phone": "", "consent": "yes"})
 
     assert wrong.status_code == 400
-    assert "Indian mobile numbers" in wrong.get_data(as_text=True)
+    assert "10-digit Indian mobile number" in wrong.get_data(as_text=True)
     assert 'value="12345"' in wrong.get_data(as_text=True)
     assert blank.status_code == 400
     assert "Please enter your phone number" in blank.get_data(as_text=True)
@@ -140,7 +140,7 @@ def test_every_problem_is_shown_at_once(client):
     html = post_form(client, "/become-owner", {"phone": "12345"}).get_data(as_text=True)
 
     assert "Please tick the box" in html
-    assert "Indian mobile numbers" in html
+    assert "10-digit Indian mobile number" in html
 
 
 def test_admins_cannot_list_homes_and_owners_are_sent_to_their_account(client, app):
@@ -197,7 +197,7 @@ def test_an_invalid_new_number_is_refused(client):
     )
 
     assert response.status_code == 400
-    assert "Indian mobile numbers" in response.get_data(as_text=True)
+    assert "10-digit Indian mobile number" in response.get_data(as_text=True)
     assert stored(OWNER_EMAIL).whatsapp_e164 == "+919876543210"
 
 
@@ -291,3 +291,14 @@ def test_the_account_pages_have_labelled_fields_and_no_inline_styles(client, app
         assert ' style="' not in html
         assert re.search(r"<script(?![^>]*\bsrc=)", html) is None
     assert 'class="auth-card card"' in seeker_pages[1]
+
+
+
+def test_an_indian_number_with_a_wrong_first_digit_gets_a_specific_message(client):
+    create_user()
+    log_in(client)
+
+    html = post_form(client, "/become-owner", {"phone": "5876543210", "consent": "yes"}).get_data(as_text=True)
+
+    assert "start with 6, 7, 8 or 9" in html
+    assert stored("ada@example.com").role == "seeker"
