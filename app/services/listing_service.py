@@ -117,6 +117,10 @@ def publish_problems(owner, listing):
     if missing:
         problems.append(f"Please fill in: {rules.missing_text(missing)}.")
 
+    if not owner.is_email_verified:
+        problems.append(
+            "Please confirm your email address before publishing. We sent you a link when you signed up."
+        )
     if not owner.whatsapp_e164:
         problems.append("Please add your phone number before publishing.")
 

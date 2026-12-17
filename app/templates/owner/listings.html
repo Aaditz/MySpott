@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import empty_state, confirm_form, post_button with context %}
+{% block title %}My listings &middot; MySpott{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>My listings</h1>
+      <p class="text-muted">{{ live_count }} of {{ limit }} listings live</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('owner.new_listing') }}">Add a listing</a>
+  </div>
+
+  {% if not listings %}
+    {{ empty_state("No listings yet", "Add your first home. You can save it as a draft and finish it later.", url_for('owner.new_listing'), "Add a listing") }}
+  {% else %}
+    <div class="listing-list">
+      {% for listing in listings %}
+        {% set parts = [] %}
+        {% if listing.property_type %}{% set _ = parts.append(type_label(listing.property_type)) %}{% endif %}
+        {% if listing.locality %}{% set _ = parts.append(listing.locality ~ (", " ~ listing.city if listing.city else "")) %}{% endif %}
+        {% if listing.monthly_rent %}{% set _ = parts.append((listing.monthly_rent|inr) ~ " / month") %}{% endif %}
+        <article class="card listing-card">
+          <div class="listing-card__header">
+            <h2 class="listing-card__title"><a href="{{ url_for('owner.edit_listing', listing_id=listing.id) }}">{{ listing.title }}</a></h2>
+            <span class="badge {{ status_badge(listing.status) }}">{{ status_label(listing.status) }}</span>
+          </div>
+          {% if parts %}<p class="listing-card__meta">{{ parts|join(" · ") }}</p>{% endif %}
+          {% if listing.status == 'published' %}<p class="listing-card__expiry">{{ expiry_text(listing) }}</p>{% endif %}
+
+          <div class="listing-card__actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('owner.edit_listing', listing_id=listing.id) }}">Edit</a>
+            {% if listing.status == 'draft' %}
+              {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='publish'), 'Publish', 'btn-primary') }}
+              {{ confirm_form(url_for('owner.remove_listing', listing_id=listing.id), "This draft will be deleted for good. You cannot undo this.", "Delete draft", "Delete this draft?") }}
+            {% else %}
+              {% if listing.status == 'published' %}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='pause'), 'Pause') }}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='rented'), 'Mark rented') }}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='renew'), 'Renew') }}
+              {% elif listing.status == 'paused' %}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='resume'), 'Resume', 'btn-primary') }}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='rented'), 'Mark rented') }}
+              {% elif listing.status == 'rented' %}
+                {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='resume'), 'Relist', 'btn-primary') }}
+              {% endif %}
+              {{ confirm_form(url_for('owner.remove_listing', listing_id=listing.id), "This listing will be removed and hidden from everyone. It stays on record, but you cannot bring it back.", "Remove listing", "Remove this listing?") }}
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

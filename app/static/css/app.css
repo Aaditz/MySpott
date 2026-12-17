@@ -434,3 +434,38 @@ input[aria-invalid="true"]:focus { border-color: var(--color-danger); box-shadow
 .detail-list > div:first-child { border-top: 0; padding-top: 0; }
 .detail-list dt { flex: 0 0 8rem; color: var(--color-muted); font-size: 0.875rem; }
 .detail-list dd { flex: 1 1 12rem; margin: 0; }
+
+
+/* ---------------------------------------------------------------- owner area */
+
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-5);
+}
+.page-header h1 { margin-bottom: var(--space-1); }
+.page-header p { margin: 0; }
+
+.listing-list { display: grid; gap: var(--space-4); }
+.listing-card__header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.listing-card__title { margin: 0; font-size: 1.125rem; }
+.listing-card__title a { color: var(--color-ink); text-decoration: none; }
+.listing-card__title a:hover { color: var(--color-primary); text-decoration: underline; }
+.listing-card__meta { margin: var(--space-2) 0 0; color: var(--color-muted); }
+.listing-card__expiry { margin: var(--space-1) 0 0; font-size: 0.875rem; color: var(--color-muted); }
+.listing-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+
+.badge-success { background: var(--color-success-tint); color: var(--color-success); }
+.badge-warning { background: var(--color-warning-tint); color: var(--color-warning); }
+.badge-muted { background: var(--color-border); color: var(--color-ink); }
+
+.field__optional { font-weight: 400; color: var(--color-muted); }
+.field-group > * + * { margin-top: var(--space-4); }
+.form-grid { display: grid; gap: 0 var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.checklist { margin: 0 0 var(--space-4); padding-left: 1.25rem; }
+textarea { min-height: 8rem; resize: vertical; }
+[hidden] { display: none !important; }

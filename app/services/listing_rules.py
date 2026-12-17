@@ -28,3 +28,21 @@ def expiry_text(expires_at, now):
     if days_ago == 0:
         return "Expired today"
     return "Expired 1 day ago" if days_ago == 1 else f"Expired {days_ago} days ago"
+
+
+
+# Words and badge styles for the status of a listing, as the owner sees it.
+STATUS_LABELS = {
+    "draft": "Draft",
+    "published": "Live",
+    "paused": "Paused",
+    "rented": "Rented",
+    "removed": "Removed",
+}
+STATUS_BADGE_CLASSES = {
+    "draft": "badge-muted",
+    "published": "badge-success",
+    "paused": "badge-warning",
+    "rented": "",
+    "removed": "badge-muted",
+}

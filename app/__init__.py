@@ -23,6 +23,7 @@ def create_app(config_name=None):
     _register_blueprints(app)
     _register_error_handlers(app)
     _register_commands(app)
+    _register_template_helpers(app)
 
     app.logger.info(
         "%s started in %s mode", app.config["APP_NAME"], app.config["ENVIRONMENT"]
@@ -81,13 +82,15 @@ def _register_blueprints(app):
     from .web.account import account_bp
     from .web.auth import auth_bp
     from .web.dev import dev_bp, dev_pages_enabled
+    from .web.owner import owner_bp
 
     app.register_blueprint(api_v1)
     app.register_blueprint(web)
     app.register_blueprint(auth_bp)
     app.register_blueprint(account_bp)
+    app.register_blueprint(owner_bp)
     if dev_pages_enabled(app.config):
-        app.register_blueprint(dev_bp)  # the style guide: never available in production  # the style guide: never available in production
+        app.register_blueprint(dev_bp)  # the style guide: never available in production
 
 
 def _register_error_handlers(app):
@@ -148,3 +151,30 @@ def _register_commands(app):
     from .cli import register_commands
 
     register_commands(app)
+
+
+def _register_template_helpers(app):
+    """Small helpers the page templates can use (rupee amounts, listing words)."""
+    from .models.user import utc_now
+    from .services import listing_options, listing_rules
+    from .services.formatting import describe_floor, format_inr
+
+    app.add_template_filter(format_inr, "inr")
+
+    def type_label(code):
+        return listing_options.PROPERTY_TYPE_LABELS.get(code, code or "")
+
+    def floor_text(listing):
+        return describe_floor(listing.floor_number, listing.total_floors)
+
+    def expiry_text(listing):
+        return listing_rules.expiry_text(listing.expires_at, utc_now())
+
+    def status_label(status):
+        return listing_rules.STATUS_LABELS.get(status, status)
+
+    def status_badge(status):
+        return listing_rules.STATUS_BADGE_CLASSES.get(status, "")
+
+    for helper in (type_label, floor_text, expiry_text, status_label, status_badge):
+        app.add_template_global(helper, helper.__name__)

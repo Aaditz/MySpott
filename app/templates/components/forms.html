@@ -1,0 +1,30 @@
+{# Form pieces. Import them like this:
+   {% from "components/forms.html" import field %} #}
+
+{# One labelled field: a text box, date box, drop-down list or larger text area, with its hint
+   and error message linked to it for screen readers.
+   kind: "text" (default), "date", "select" or "textarea". For a select, `options` is a list of
+   (value, words) pairs. #}
+{% macro field(name, label, values, errors, kind="text", hint=None, optional=False, maxlength=None, inputmode=None, options=None, rows=None) %}
+{% set error = errors.get(name) %}
+{% set hint_id = name ~ "-hint" %}
+{% set error_id = name ~ "-error" %}
+{% set describe = (hint_id if hint else "") ~ (" " if hint and error else "") ~ (error_id if error else "") %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}{% if optional %} <span class="field__optional">(optional)</span>{% endif %}</label>
+  {% if kind == "select" %}
+    <select id="{{ name }}" name="{{ name }}"{% if describe %} aria-describedby="{{ describe }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>
+      <option value="">Choose&hellip;</option>
+      {% for option_value, option_text in options %}
+        <option value="{{ option_value }}"{% if values.get(name) == option_value %} selected{% endif %}>{{ option_text }}</option>
+      {% endfor %}
+    </select>
+  {% elif kind == "textarea" %}
+    <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows or 6 }}"{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if describe %} aria-describedby="{{ describe }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>{{ values.get(name) or "" }}</textarea>
+  {% else %}
+    <input type="{{ 'date' if kind == 'date' else 'text' }}" id="{{ name }}" name="{{ name }}" value="{{ values.get(name) or '' }}"{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if describe %} aria-describedby="{{ describe }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>
+  {% endif %}
+  {% if hint %}<p class="field__hint" id="{{ hint_id }}">{{ hint }}</p>{% endif %}
+  {% if error %}<p class="field__error" id="{{ error_id }}">{{ error }}</p>{% endif %}
+</div>
+{% endmacro %}

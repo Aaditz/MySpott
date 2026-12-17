@@ -38,6 +38,7 @@ def complete_form(**overrides):
 def make_owner(email="owner@example.com", phone=PHONE):
     owner = auth_service.register_user("Olive Owner", email, GOOD_PASSWORD, role="owner")
     owner.whatsapp_e164 = phone
+    owner.email_verified_at = utc_now()
     db.session.commit()
     return owner
 
@@ -241,6 +242,20 @@ def test_only_a_draft_can_be_published(app):
 
     with pytest.raises(ListingActionError):
         listing_service.publish(owner, listing.id)
+
+def test_an_owner_must_confirm_their_email_before_publishing(app):
+    owner = make_owner()
+    owner.email_verified_at = None
+    db.session.commit()
+    listing = draft(owner)
+
+    with pytest.raises(ListingActionError) as error:
+        listing_service.publish(owner, listing.id)
+    assert "confirm your email address" in error.value.message
+
+    owner.email_verified_at = utc_now()
+    db.session.commit()
+    assert listing_service.publish(owner, listing.id).status == "published"
 
 
 # ------------------------------------------------------ pausing, renting, resuming

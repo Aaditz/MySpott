@@ -42,6 +42,9 @@
             <a class="nav__link" href="{{ url_for('account.become_owner') }}"{% if request.endpoint == 'account.become_owner' %} aria-current="page"{% endif %}>List a home</a>
           {% endif %}
           <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+                      {% if current_user.role == 'owner' %}
+            <a class="nav__link" href="{{ url_for('owner.listings') }}"{% if request.endpoint == 'owner.listings' %} aria-current="page"{% endif %}>My listings</a>
+          {% endif %}
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
           </form>

@@ -58,3 +58,12 @@
   <button type="submit" class="btn {% if tone == 'primary' %}btn-primary{% else %}btn-danger{% endif %} btn-sm">{{ button_label }}</button>
 </form>
 {% endmacro %}
+
+
+{# A small button that sends a plain POST (with the security token) to `action`. #}
+{% macro post_button(action, label, variant="btn-secondary") %}
+<form method="post" action="{{ action }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn {{ variant }} btn-sm">{{ label }}</button>
+</form>
+{% endmacro %}

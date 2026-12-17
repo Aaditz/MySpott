@@ -52,3 +52,8 @@ CHANGE_PHONE_PER_USER = "5 per 15 minutes"  # only refused attempts count (wrong
 def only_refused_forms(response):
     """True when a submitted form was refused (a 400 or 401 answer)."""
     return response.status_code in (400, 401)
+
+
+
+
+CREATE_LISTING_PER_USER = "20 per hour"  # new listings (drafts) per owner

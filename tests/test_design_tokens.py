@@ -21,6 +21,7 @@ TEXT_ON_BACKGROUND = [
     ("color-ink", "color-surface"),
     ("color-ink", "color-page"),
     ("color-ink", "color-highlight"),
+    ("color-ink", "color-border"),
     ("color-muted", "color-surface"),
     ("color-muted", "color-page"),
     ("color-muted", "color-primary-tint"),

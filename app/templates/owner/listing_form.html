@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import post_button with context %}
+{% block title %}{{ "Edit listing" if listing else "Add a listing" }} &middot; MySpott{% endblock %}
+{% block head_extra %}<script src="{{ url_for('static', filename='js/listing-form.js') }}" defer></script>{% endblock %}
+{% block content %}
+  <div class="page-narrow stack">
+    <p><a href="{{ url_for('owner.listings') }}">&larr; My listings</a></p>
+
+    <div>
+      <h1>{{ "Edit listing" if listing else "Add a listing" }}</h1>
+      {% if listing %}
+        <p>
+          <span class="badge {{ status_badge(listing.status) }}">{{ status_label(listing.status) }}</span>
+          {% if listing.status == 'published' %}<span class="text-muted">{{ expiry_text(listing) }}</span>{% endif %}
+        </p>
+      {% else %}
+        <p class="text-muted">Only a title is needed to save a draft. You can finish the rest later.</p>
+      {% endif %}
+    </div>
+
+    {% if notice %}<div class="form-alert" role="alert">{{ notice }}</div>{% endif %}
+    {% if errors %}<div class="form-alert" role="alert">Please check the fields marked below.</div>{% endif %}
+
+    <form method="post" action="{{ url_for('owner.edit_listing', listing_id=listing.id) if listing else url_for('owner.new_listing') }}" data-submit-once data-loading-text="Saving…" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <section class="card" aria-labelledby="basics-heading">
+        <h2 class="card__heading" id="basics-heading">The basics</h2>
+        {{ field("title", "Title", values, errors, hint="10 to 80 characters, for example: Spacious 1BHK near the metro.", maxlength=80) }}
+        {{ field("property_type", "Home type", values, errors, kind="select", options=type_choices) }}
+
+        <div class="field-group" data-show-when="property_type=1RK">
+          <fieldset class="option-cards">
+            <legend>Is there a kitchen?</legend>
+            <div class="option-cards__list">
+              <label class="option-card" for="kitchen-yes">
+                <input type="radio" id="kitchen-yes" name="kitchen_available" value="yes" {% if values.get('kitchen_available') == 'yes' %}checked{% endif %}>
+                <span><strong>Yes</strong></span>
+              </label>
+              <label class="option-card" for="kitchen-no">
+                <input type="radio" id="kitchen-no" name="kitchen_available" value="no" {% if values.get('kitchen_available') == 'no' %}checked{% endif %}>
+                <span><strong>No</strong></span>
+              </label>
+            </div>
+            {% if errors.kitchen_available %}<p class="field__error">{{ errors.kitchen_available }}</p>{% endif %}
+          </fieldset>
+          <div data-show-when="kitchen_available=yes">
+            {{ field("kitchen_type", "Kitchen type", values, errors, kind="select", options=kitchen_choices) }}
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="rent-heading">
+        <h2 class="card__heading" id="rent-heading">Rent and bills</h2>
+        <div class="form-grid">
+          {{ field("monthly_rent", "Monthly rent (₹)", values, errors, inputmode="numeric", hint="Whole rupees, for example 18500. Allowed: " ~ (500|inr) ~ " to " ~ (1000000|inr) ~ ".") }}
+          {{ field("security_deposit", "Security deposit (₹)", values, errors, inputmode="numeric", hint="Use 0 if there is none.") }}
+        </div>
+        {{ field("maintenance_charge", "Maintenance charges per month (₹)", values, errors, inputmode="numeric", optional=True) }}
+        <div class="form-grid">
+          {{ field("electricity_bill", "Electricity bill", values, errors, kind="select", options=bill_choices) }}
+          {{ field("water_bill", "Water bill", values, errors, kind="select", options=bill_choices) }}
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="home-heading">
+        <h2 class="card__heading" id="home-heading">About the home</h2>
+        <div class="form-grid">
+          {{ field("floor_number", "Floor", values, errors, inputmode="numeric", optional=True, hint="0 is the ground floor.") }}
+          {{ field("total_floors", "Floors in the building", values, errors, inputmode="numeric", optional=True) }}
+        </div>
+        <div class="form-grid">
+          {{ field("area_sqft", "Area (sq ft)", values, errors, inputmode="numeric", optional=True) }}
+          {{ field("available_from", "Available from", values, errors, kind="date") }}
+        </div>
+        {{ field("description", "Description", values, errors, kind="textarea", rows=8, maxlength=2000, hint="20 to 2,000 characters. Describe the home, the neighbourhood and anything a renter should know.") }}
+      </section>
+
+      <section class="card" aria-labelledby="address-heading">
+        <h2 class="card__heading" id="address-heading">Address</h2>
+        {{ field("address_line", "House or building name or number", values, errors, maxlength=150) }}
+        <div class="form-grid">
+          {{ field("locality", "Locality", values, errors, maxlength=100) }}
+          {{ field("city", "City", values, errors, maxlength=80) }}
+        </div>
+        {{ field("postal_code", "PIN code", values, errors, inputmode="numeric", maxlength=7) }}
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ "Save changes" if listing else "Save draft" }}</button>
+        <a class="btn btn-secondary" href="{{ url_for('owner.listings') }}">Cancel</a>
+      </div>
+    </form>
+
+    {% if listing and listing.status != 'published' %}
+      <section class="card" aria-labelledby="ready-heading">
+        <h2 class="card__heading" id="ready-heading">{{ "Ready to go live?" if listing.status == 'draft' else "Bring it back" }}</h2>
+        {% if problems %}
+          <p>Before this listing can go live:</p>
+          <ul class="checklist">
+            {% for problem in problems %}<li>{{ problem }}</li>{% endfor %}
+          </ul>
+          <p class="text-muted">Save your changes first, then come back here.</p>
+        {% else %}
+          <p>Everything needed is in place.</p>
+          {% if listing.status == 'draft' %}
+            {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='publish'), 'Publish this listing', 'btn-primary') }}
+          {% else %}
+            {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='resume'), 'Put it back live', 'btn-primary') }}
+          {% endif %}
+        {% endif %}
+      </section>
+    {% elif listing %}
+      <section class="card" aria-labelledby="live-heading">
+        <h2 class="card__heading" id="live-heading">This listing is live</h2>
+        <p class="text-muted">{{ expiry_text(listing) }}</p>
+        <div class="listing-card__actions">
+          {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='renew'), 'Renew') }}
+          {{ post_button(url_for('owner.run_action', listing_id=listing.id, action='pause'), 'Pause') }}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

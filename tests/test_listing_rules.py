@@ -40,3 +40,13 @@ def test_is_expired():
     assert rules.is_expired(NOW, NOW) is True
     assert rules.is_expired(NOW + timedelta(seconds=1), NOW) is False
     assert rules.is_expired(None, NOW) is False
+
+
+
+def test_every_status_has_words_and_a_badge_style():
+    from app.services import listing_options
+
+    for status in listing_options.STATUSES:
+        assert status in rules.STATUS_LABELS, status
+        assert status in rules.STATUS_BADGE_CLASSES, status
+    assert rules.STATUS_LABELS["published"] == "Live"
