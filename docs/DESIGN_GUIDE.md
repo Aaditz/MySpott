@@ -83,3 +83,16 @@ Contrast of every text and background pair is tested (at least 4.5 to 1).
 - `app/static/js/app.js`: the only script
 - `app/static/img/favicon.svg`: the tab icon
 - `app/templates/base.html`: the page frame; `components/ui.html`: reusable macros; `dev/style_guide.html`: the style guide
+
+
+
+## Forms and listing components (added in Phase 5)
+- `components/forms.html` macro `field(...)`: one labelled field (text, date, select or text area) with its hint and
+  error linked for screen readers. Use it for every new form.
+- `components/ui.html` macro `post_button(...)`: a small button that sends a plain POST with the security token.
+- Listing status badges: `badge-success` (live), `badge-warning` (paused), `badge-muted` (draft, removed), default
+  teal (rented). The words come from `listing_rules.STATUS_LABELS`.
+- Template helpers: the filter `inr` (rupees with Indian grouping) and the functions `type_label`, `floor_text`,
+  `expiry_text`, `status_label`, `status_badge`.
+- Parts of a form that only apply to some answers use `data-show-when="field=value"`
+  (see `static/js/listing-form.js`). Without JavaScript they stay visible, and the server ignores them.

@@ -32,3 +32,20 @@
 - Issues met and fixed: a test helper created the same test user twice; one test run hung because an
   earlier run had left a database connection open (clearing connections to the test database fixed it).
 - End of phase: 223 tests passing.
+
+
+## Phase 5: Listings
+- Decided the listing details together (four home types, bills, optional floor/area/maintenance, rent range,
+  status flow, 60-day expiry, 10-listing limit, phone number before publishing, "Listings" in the app).
+- Built the `properties` table with 21 database rules (a listing that is not a draft must be complete),
+  the checking code for what owners type (many spellings of rupee amounts and phone numbers), the
+  listing service, owner onboarding with "My account", and the owner pages.
+- Decided owners must confirm their email before publishing.
+- Issues met and fixed:
+  - an 81-character title reached PostgreSQL's own length limit before our rule (a different error type);
+  - a pasted settings check ended up in the wrong place in config.py, so it never ran;
+  - a migration had been generated but not applied, which blocked creating the next one;
+  - tests expected one phone-number message where the page showed the other;
+  - the template rule tests caught a macro option named `style`, which looked like an inline style;
+  - a gap found while writing the journey test: owners who sign up directly as owners had no obvious way to add a phone number (now a dashboard reminder).
+- End of phase: 368 tests passing, including an owner journey test.

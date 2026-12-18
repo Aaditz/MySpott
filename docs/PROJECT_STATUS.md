@@ -1,9 +1,9 @@
 # MySpott: Project Status
 
-**Last updated:** end of Phase 4 (see `git log` for the date)
+**Last updated:** end of Phase 5 (see `git log` for the date)
 
 ## Current phase
-Phase 5: Property core (not started)
+Phase 6: Images (not started)
 
 ## Completed
 - Phase 0: SRS review, architecture and roadmap agreed
@@ -11,21 +11,24 @@ Phase 5: Property core (not started)
 - Phase 2: Database foundation (local PostgreSQL, SQLAlchemy, Flask-Migrate, User model, migrations)
 - Phase 3: Authentication (sign up, log in/out, email confirmation, password reset, roles, access checks,
   admin tools, rate limiting)
-- Phase 4: Web UI foundation
-  - Product scope: for anyone looking to rent, not only students; no single campus built in
-  - Design system: tokens, typography, spacing, accessible colours, own stylesheet (no Bootstrap)
-  - Page frame: header with logo, phone menu, footer, skip link, messages area
-  - Account pages redesigned as cards with proper fields, show/hide password, "please wait" buttons
-  - Component kit: closable messages, confirmation dialog, empty and loading states, property card
-  - Development-only style guide at /dev/style-guide; design guide in docs/DESIGN_GUIDE.md
-  - Template rule tests protect future pages (no inline styles/scripts, security tokens, button types, alt text)
-  - 223 automated tests passing
+- Phase 4: Web UI foundation (design system, page frame, account pages, component kit, template rule tests)
+- Phase 5: Listings (the property core)
+  - `properties` table with 21 database rules; a published listing must be complete, and the database enforces it
+  - Four home types (1RK, 1BHK, 2BHK, 3BHK); the 1RK kitchen questions; bills, floors, area, maintenance
+  - Rupee amounts with Indian digit grouping, many spellings accepted when typing
+  - Listing service: draft, edit, publish, pause, resume, mark rented, renew, remove
+  - 60-day expiry with one-click renew; at most 10 published listings per owner (settings)
+  - Owner onboarding: "List a home", phone number (+91 default), My account, password to change the number
+  - Owner pages: My listings dashboard, listing form, status buttons, confirmation dialogs
+  - Owners must confirm their email before publishing; other owners' listings look like "not found"
+  - 368 automated tests passing
 
 ## Next
-- Phase 5: listings (create, edit, pause, publish), owner dashboard, facilities and house rules basics
+- Phase 6: photos (storage, upload checks, quality checks, compression, categories per room)
 
 ## Known limits (tracked in TODO.md)
-- The Inter font loads from Google Fonts (needs internet); self-hosting is planned for Phase 12
-- Rate-limit counters live in memory; a shared store comes with deployment
-- Emails are printed to the Terminal; real SMTP is untested against a real server
-- No dark mode
+- Published listings are visible only to their owner until search arrives (Phase 8)
+- Expired listings are not hidden automatically yet (Phase 8 search and Phase 12 cleanup)
+- The agreement tick box for showing the phone number is checked but not stored
+- No photos, facilities, house rules or map pin yet (Phases 6, 7, 9)
+- The Inter font loads from Google Fonts; rate-limit counters live in memory (Phase 12)

@@ -122,7 +122,7 @@ def publish_problems(owner, listing):
             "Please confirm your email address before publishing. We sent you a link when you signed up."
         )
     if not owner.whatsapp_e164:
-        problems.append("Please add your phone number before publishing.")
+        problems.append("Please add your phone number on the My account page before publishing.")
 
     limit = current_app.config["MAX_PUBLISHED_LISTINGS_PER_OWNER"]
     if _published_count(owner, listing) >= limit:

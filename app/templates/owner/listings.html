@@ -2,6 +2,12 @@
 {% from "components/ui.html" import empty_state, confirm_form, post_button with context %}
 {% block title %}My listings &middot; MySpott{% endblock %}
 {% block content %}
+  {% if not current_user.whatsapp_e164 %}
+    <div class="notice">
+      <p>Add your phone number before you publish, so people who like your home can reach you.</p>
+      <p><a class="btn btn-secondary btn-sm" href="{{ url_for('account.account') }}">Add phone number</a></p>
+    </div>
+  {% endif %}
   <div class="page-header">
     <div>
       <h1>My listings</h1>

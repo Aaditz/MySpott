@@ -49,3 +49,21 @@
 - `/dev/style-guide` shows every component; it is only registered while developing or testing.
 - No inline styles or scripts anywhere, which allows a strict content security policy in Phase 12.
 - Mobile apps (Phase 13) reuse the same colour, type and spacing values.
+
+
+## Listings (added in Phase 5)
+- Table `properties` (people see "listings"). Most details may be empty while a listing is a draft; a CHECK rule
+  makes the database refuse any non-draft listing that is missing a required detail. All 21 rules are built from
+  `app/services/listing_options.py`, so the forms and the database cannot disagree.
+- Statuses: draft, published, paused, rented, removed. Drafts can be deleted for good; anything that was
+  published is only marked removed and kept on record. `moderation_status` (approved/pending/hidden) is
+  reserved for Phase 11.
+- Rules live in `app/services/`: `listing_validation.py` (what owners type), `listing_service.py` (what owners
+  can do), `listing_rules.py` and `formatting.py` (words and rupee amounts), `phone.py`, `owner_service.py`.
+- `publish_problems()` is the single list of what stops a listing going live (details, confirmed email,
+  phone number, the 10-listing limit); later phases add photos and the map pin there.
+- Other people's and removed listings raise "not found" so nobody can probe which listings exist.
+- Owner pages: `app/web/owner.py` (dashboard, form, buttons) and `app/web/account.py` (My account, List a home).
+- Settings: MAX_PUBLISHED_LISTINGS_PER_OWNER (10) and LISTING_LIFETIME_DAYS (60).
+- Planned contact flow (Phase 10): "Get Contact Number" and "Contact on WhatsApp" (wa.me link with a pre-filled
+  message with type, title and listing address); the number stays hidden until the visitor asks.
