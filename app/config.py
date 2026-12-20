@@ -85,6 +85,15 @@ class BaseConfig:
     MAX_PUBLISHED_LISTINGS_PER_OWNER = _env_int("MAX_PUBLISHED_LISTINGS_PER_OWNER", 10)
     LISTING_LIFETIME_DAYS = _env_int("LISTING_LIFETIME_DAYS", 60)
 
+
+    # Listing photos (see app/storage and app/services/image_rules.py).
+    # Picture files are kept in this folder, inside the "instance" folder that Git ignores.
+    IMAGE_STORAGE_PATH = os.environ.get("IMAGE_STORAGE_PATH") or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instance", "uploads"
+    )
+    # When true, a listing needs a photo for every room before it can go live.
+    PHOTOS_REQUIRED_TO_PUBLISH = _env_flag("PHOTOS_REQUIRED_TO_PUBLISH", True)
+
 class DevelopmentConfig(BaseConfig):
     ENVIRONMENT = "development"
     DEBUG = True
@@ -101,6 +110,12 @@ class TestingConfig(BaseConfig):
     MAIL_BACKEND = "memory"
     MAIL_FROM = "MySpott <no-reply@myspott.test>"
     APP_BASE_URL = "http://localhost"
+
+    # Tests keep their pictures in their own folder, and the photo rule is off in the older tests.
+    IMAGE_STORAGE_PATH = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instance", "test_uploads"
+    )
+    PHOTOS_REQUIRED_TO_PUBLISH = False
 
 
 class ProductionConfig(BaseConfig):

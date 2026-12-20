@@ -2,6 +2,7 @@
 
 from .email_token import EmailToken
 from .property import Property
+from .property_image import PropertyImage
 from .user import User
 
-__all__ = ["EmailToken", "Property", "User"]
+__all__ = ["EmailToken", "Property", "PropertyImage", "User"]
